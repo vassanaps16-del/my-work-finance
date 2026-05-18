@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard สรุปผลสำรวจป้ายร้านค้า</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="dashboard-shell">
+      <section class="hero panel">
+        <div>
+          <p class="eyebrow">Retail Signage Survey</p>
+          <h1>แดชบอร์ดสรุปผลสำรวจป้ายร้านค้า</h1>
+          <p class="hero-copy">
+            ภาพรวมจำนวนการสำรวจ สถานะป้ายที่ต้องปรับปรุง และประเด็นสำคัญสำหรับการนำเสนอผู้บริหาร
+          </p>
+          <div class="hero-actions">
+            <a class="button primary" href="https://docs.google.com/spreadsheets/d/1UTk1r80irLqhNxBssqJSQofbzrPbP8RRHorqWbB14iw/edit?usp=sharing" target="_blank" rel="noreferrer">เปิด Google Sheet</a>
+            <span class="source-note">ข้อมูล Snapshot จากแบบฟอร์มการสำรวจป้ายร้านค้า ณ 10 พ.ค. 2026</span>
+          </div>
+        </div>
+        <div class="hero-highlight" aria-label="สัดส่วนป้ายที่ใช้งานได้ปกติ">
+          <div class="progress-ring" style="--percent: 66.7">
+            <span>66.7%</span>
+          </div>
+          <p>ป้ายอยู่ในสภาพใช้งานได้ปกติ</p>
+        </div>
+      </section>
+
+      <section class="kpi-grid" aria-label="ตัวชี้วัดหลัก">
+        <article class="kpi-card total">
+          <span class="kpi-label">สำรวจทั้งหมด</span>
+          <strong id="totalSurveys">0</strong>
+          <small>รายการที่มีรหัสร้านค้า</small>
+        </article>
+        <article class="kpi-card good">
+          <span class="kpi-label">สภาพดี</span>
+          <strong id="goodSurveys">0</strong>
+          <small>ใช้งานได้ปกติ</small>
+        </article>
+        <article class="kpi-card improve">
+          <span class="kpi-label">ต้องปรับปรุง</span>
+          <strong id="improveSurveys">0</strong>
+          <small>ซ่อมแซม / รื้อถอน / ติดตั้งใหม่ / ไม่มีป้าย</small>
+        </article>
+        <article class="kpi-card latest">
+          <span class="kpi-label">อัปเดตล่าสุด</span>
+          <strong id="latestDate">-</strong>
+          <small>จากเวลาประทับในแบบฟอร์ม</small>
+        </article>
+      </section>
+
+      <section class="panel data-help">
+        <div>
+          <p class="eyebrow">Where to put this code</p>
+          <h2>โค้ดนี้วางตรงไหน?</h2>
+          <p>
+            ถ้าจะทำเป็นเว็บจาก Google Sheet ให้ใช้ <strong>Google Apps Script</strong> ได้ค่ะ แต่ไม่ต้องเอาทุกอย่างไปวางใน <code>Code.gs</code> ไฟล์เดียว
+            ให้แยกวางตามไฟล์ในโฟลเดอร์ <code>apps-script</code>: <code>Code.gs</code>, <code>Index</code>, <code>Styles</code>, <code>Data</code>, และ <code>Script</code>
+          </p>
+          <p>
+            เวลาจะเพิ่มหรือแก้ข้อมูลสำรวจ ให้แก้เฉพาะไฟล์ <code>Data</code> ใน Apps Script ตรง <code>window.surveys = [ ... ]</code>
+            โดย 1 ร้านค้า = 1 object และต้องใส่ฟิลด์ <code>timestamp</code>, <code>code</code>, <code>signType</code>, <code>condition</code>, <code>suggestion</code>, <code>store</code>, <code>area</code>
+          </p>
+        </div>
+        <pre><code>Apps Script:
+Code.gs  = เปิดหน้าเว็บ
+Index    = โครงหน้า dashboard
+Styles   = สี/ขนาด/หน้าตา
+Data     = ข้อมูลสำรวจที่ต้องแก้
+Script   = คำนวณตัวเลขและตาราง
+
+ตัวอย่าง 1 ร้านค้า:
+{ timestamp: '10/5/2026, 11:50:31', code: '11017252', signType: 'ป้ายหน้าร้านค้า', condition: 'สภาพใช้งานได้ปกติ (Good Condition)', suggestion: '', store: 'ชื่อร้านค้า', area: 'EA2 NakhonRatchasima' }</code></pre>
+      </section>
+
+      <section class="content-grid">
+        <article class="panel chart-panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Condition Overview</p>
+              <h2>สถานะป้ายโดยรวม</h2>
+            </div>
+            <span class="badge" id="improveRate">0% ต้องปรับปรุง</span>
+          </div>
+          <div class="status-bars" id="statusBars"></div>
+        </article>
+
+        <article class="panel insight-panel">
+          <div class="section-heading compact">
+            <div>
+              <p class="eyebrow">Executive Summary</p>
+              <h2>ข้อสรุปสำหรับนำเสนอ</h2>
+            </div>
+          </div>
+          <ul class="insight-list" id="insightList"></ul>
+        </article>
+      </section>
+
+      <section class="content-grid lower">
+        <article class="panel">
+          <div class="section-heading compact">
+            <div>
+              <p class="eyebrow">Sales Area</p>
+              <h2>รายการต้องปรับปรุงตามเขตขาย</h2>
+            </div>
+          </div>
+          <div class="area-list" id="areaList"></div>
+        </article>
+
+        <article class="panel">
+          <div class="section-heading compact">
+            <div>
+              <p class="eyebrow">Sign Type</p>
+              <h2>ผลสำรวจตามประเภทป้าย</h2>
+            </div>
+          </div>
+          <div class="type-list" id="typeList"></div>
+        </article>
+      </section>
+
+      <section class="panel table-panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Action Required</p>
+            <h2>ร้านค้าที่ต้องติดตามปรับปรุง</h2>
+          </div>
+          <span class="badge warning" id="actionCount">0 รายการ</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>รหัสร้านค้า</th>
+                <th>ชื่อร้านค้า</th>
+                <th>ประเภทป้าย</th>
+                <th>สถานะ</th>
+                <th>เขตขาย</th>
+                <th>ข้อเสนอแนะ</th>
+              </tr>
+            </thead>
+            <tbody id="actionTable"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+    <script src="data.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
